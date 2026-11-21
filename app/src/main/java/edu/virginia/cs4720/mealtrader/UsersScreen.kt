@@ -5,7 +5,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -21,32 +23,43 @@ fun UsersScreen(
     vm: UsersViewModel = viewModel()
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        ScreenHeader("Browse Users", onBack)
-        Spacer(Modifier.height(16.dp))
+    LaunchedEffect(state.message) {
+        state.message?.let {
+            snackbarHostState.showSnackbar(it)
+            vm.messageShown()
+        }
+    }
 
-        when {
-            state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-            state.error != null -> Text(state.error!!, color = MaterialTheme.colorScheme.error)
-            state.users.isEmpty() -> Text(
-                if (state.availableOnly) "No one is available to donate right now" else "No other users yet"
-            )
-            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(state.users, key = { it.uid }) { user ->
-                    UserRow(
-                        user = user,
-                        preview = state.previews[user.uid],
-                        myUid = vm.myUid,
-                        isFriend = user.uid in state.friendIds,
-                        onClick = { onUserClick(user) },
-                        onAddFriend = { vm.addFriend(user.uid) }
-                    )
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(16.dp)) {
+            ScreenHeader("Browse Users", onBack)
+            Spacer(Modifier.height(16.dp))
+
+            when {
+                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                state.error != null -> Text(state.error!!, color = MaterialTheme.colorScheme.error)
+                state.users.isEmpty() -> Text(
+                    if (state.availableOnly) "No one is available to donate right now" else "No other users yet"
+                )
+                else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(state.users, key = { it.uid }) { user ->
+                        UserRow(
+                            user = user,
+                            preview = state.previews[user.uid],
+                            myUid = vm.myUid,
+                            isFriend = user.uid in state.friendIds,
+                            onClick = { onUserClick(user) },
+                            onAddFriend = { vm.addFriend(user) }
+                        )
+                    }
                 }
             }
         }
+        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -74,12 +87,21 @@ private fun UserRow(
                 Spacer(Modifier.height(4.dp))
                 if (preview != null && preview.lastMessage.isNotEmpty()) {
                     val prefix = if (preview.lastSenderId == myUid) "You: " else ""
-                    Text(
-                        prefix + preview.lastMessage,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            prefix + preview.lastMessage,
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        Text(
+                            "  ·  ${formatPreviewTime(preview.updatedAt)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                    }
                 } else {
                     Text(
                         "Tap to start a chat",

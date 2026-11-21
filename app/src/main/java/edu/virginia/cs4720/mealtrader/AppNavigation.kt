@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -69,7 +68,9 @@ fun AppNavigation() {
             startDestination = "home",
             modifier = Modifier.padding(padding)
         ) {
-            composable("home") { HomeScreen() }
+            composable("home") {
+                HomeScreen(onOpenChat = { nav.navigate("chat/${it.uid}") })
+            }
             composable("users") {
                 UsersScreen(onUserClick = { nav.navigate("chat/${it.uid}") })
             }
@@ -109,22 +110,5 @@ fun ScreenHeader(
             modifier = Modifier.weight(1f)
         )
         actions()
-    }
-}
-
-@Composable
-fun HomeScreen() {
-    val user by AuthRepository.currentUser.collectAsStateWithLifecycle()
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text("Meal Trader", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "Logged in as ${user?.email ?: ""}",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }

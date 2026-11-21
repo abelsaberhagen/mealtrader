@@ -15,7 +15,8 @@ data class UsersUiState(
     val friendIds: Set<String> = emptySet(),
     val availableOnly: Boolean = false,
     val isLoading: Boolean = true,
-    val error: String? = null
+    val error: String? = null,
+    val message: String? = null
 )
 
 class UsersViewModel(application: Application) : AndroidViewModel(application) {
@@ -66,15 +67,18 @@ class UsersViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun addFriend(uid: String) {
+    fun addFriend(user: AppUser) {
         viewModelScope.launch {
             try {
-                UserRepository.addFriend(uid)
+                UserRepository.addFriend(user.uid)
+                _uiState.update { it.copy(message = "Added ${user.displayName} as a friend") }
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = "Couldn't add friend") }
+                _uiState.update { it.copy(message = "Couldn't add friend. Try again.") }
             }
         }
     }
+
+    fun messageShown() = _uiState.update { it.copy(message = null) }
 
     private fun publish() {
         val users = rawUsers ?: return

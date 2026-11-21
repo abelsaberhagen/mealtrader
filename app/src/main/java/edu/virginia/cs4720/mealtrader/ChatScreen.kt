@@ -5,12 +5,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -28,13 +32,23 @@ fun ChatScreen(onBack: () -> Unit, vm: ChatViewModel = viewModel()) {
         ScreenHeader(state.otherName, onBack)
         Spacer(Modifier.height(12.dp))
 
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            items(state.messages, key = { it.id }) { msg ->
-                MessageBubble(msg, isMine = msg.senderId == vm.myUid)
+        if (state.messages.isEmpty()) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(
+                    "No messages yet. Say hi to ${state.otherName}!",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(state.messages, key = { it.id }) { msg ->
+                    MessageBubble(msg, isMine = msg.senderId == vm.myUid)
+                }
             }
         }
 
@@ -48,12 +62,16 @@ fun ChatScreen(onBack: () -> Unit, vm: ChatViewModel = viewModel()) {
                 value = state.draft,
                 onValueChange = { vm.onDraftChange(it) },
                 placeholder = { Text("Message") },
+                maxLines = 4,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { vm.send() }),
                 modifier = Modifier.weight(1f)
             )
             Spacer(Modifier.width(8.dp))
             Button(
                 onClick = { vm.send() },
-                enabled = state.draft.isNotBlank() && !state.isSending
+                enabled = state.draft.isNotBlank() && !state.isSending,
+                modifier = Modifier.heightIn(min = 48.dp)
             ) { Text("Send") }
         }
     }
@@ -61,7 +79,10 @@ fun ChatScreen(onBack: () -> Unit, vm: ChatViewModel = viewModel()) {
 
 @Composable
 private fun MessageBubble(msg: Message, isMine: Boolean) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = if (isMine) Alignment.CenterEnd else Alignment.CenterStart) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = if (isMine) Alignment.End else Alignment.Start
+    ) {
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = if (isMine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
@@ -69,5 +90,11 @@ private fun MessageBubble(msg: Message, isMine: Boolean) {
         ) {
             Text(msg.text, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
         }
+        Text(
+            formatMessageTime(msg.sentAt),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp, start = 4.dp, end = 4.dp)
+        )
     }
 }
