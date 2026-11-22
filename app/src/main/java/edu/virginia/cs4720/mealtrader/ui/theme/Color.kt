@@ -9,3 +9,5 @@ val Pink80 = Color(0xFFFA9002)
 val Purple40 = Color(0xFF120087)
 val PurpleGrey40 = Color(0xFF120087)
 val Pink40 = Color(0xFFFA9002)
+
+val NavyLight = Color(0xFFBDB6FF)
