@@ -23,6 +23,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun ChatScreen(onBack: () -> Unit, vm: ChatViewModel = viewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    val showCounter = state.draft.length >= MAX_MESSAGE_LENGTH - 100
+    val atLimit = state.draft.length >= MAX_MESSAGE_LENGTH
 
     LaunchedEffect(state.messages.size) {
         if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.size - 1)
@@ -63,6 +65,16 @@ fun ChatScreen(onBack: () -> Unit, vm: ChatViewModel = viewModel()) {
                 onValueChange = { vm.onDraftChange(it) },
                 placeholder = { Text("Message") },
                 maxLines = 4,
+                supportingText = if (showCounter) {
+                    {
+                        Text(
+                            "${state.draft.length} / $MAX_MESSAGE_LENGTH",
+                            color = if (atLimit) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.End
+                        )
+                    }
+                } else null,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { vm.send() }),
                 modifier = Modifier.weight(1f)

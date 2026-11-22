@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+const val MAX_MESSAGE_LENGTH = 1000
+
 private const val DRAFT_KEY = "draft"
 
 data class ChatUiState(
@@ -42,13 +44,14 @@ class ChatViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
     }
 
     fun onDraftChange(value: String) {
-        savedStateHandle[DRAFT_KEY] = value
-        _uiState.update { it.copy(draft = value) }
+        val limited = value.take(MAX_MESSAGE_LENGTH)
+        savedStateHandle[DRAFT_KEY] = limited
+        _uiState.update { it.copy(draft = limited) }
     }
 
     fun send() {
         val text = _uiState.value.draft.trim()
-        if (text.isEmpty() || _uiState.value.isSending) return
+        if (text.isEmpty() || text.length > MAX_MESSAGE_LENGTH || _uiState.value.isSending) return
         viewModelScope.launch {
             _uiState.update { it.copy(isSending = true, error = null) }
             try {
