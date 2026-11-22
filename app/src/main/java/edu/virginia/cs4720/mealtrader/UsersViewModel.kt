@@ -2,6 +2,7 @@ package edu.virginia.cs4720.mealtrader
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,20 +10,28 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private const val QUERY_KEY = "users_query"
+
 data class UsersUiState(
     val users: List<AppUser> = emptyList(),
     val previews: Map<String, ChatPreview> = emptyMap(),
     val friendIds: Set<String> = emptySet(),
     val availableOnly: Boolean = false,
+    val query: String = "",
     val isLoading: Boolean = true,
     val error: String? = null,
     val message: String? = null
 )
 
-class UsersViewModel(application: Application) : AndroidViewModel(application) {
+class UsersViewModel(
+    application: Application,
+    private val savedStateHandle: SavedStateHandle
+) : AndroidViewModel(application) {
     val myUid: String = AuthRepository.currentUser.value?.uid ?: ""
 
-    private val _uiState = MutableStateFlow(UsersUiState())
+    private val _uiState = MutableStateFlow(
+        UsersUiState(query = savedStateHandle[QUERY_KEY] ?: "")
+    )
     val uiState = _uiState.asStateFlow()
 
     private var rawUsers: List<AppUser>? = null
@@ -67,6 +76,12 @@ class UsersViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun onQueryChange(value: String) {
+        savedStateHandle[QUERY_KEY] = value
+        _uiState.update { it.copy(query = value) }
+        publish()
+    }
+
     fun addFriend(user: AppUser) {
         viewModelScope.launch {
             try {
@@ -82,13 +97,18 @@ class UsersViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun publish() {
         val users = rawUsers ?: return
-        val filtered = if (settings.availableOnly) users.filter { it.availableToDonate } else users
+        val query = _uiState.value.query.trim()
+        val available = if (settings.availableOnly) users.filter { it.availableToDonate } else users
+        val matched = if (query.isEmpty()) available else available.filter {
+            it.displayName.contains(query, ignoreCase = true) ||
+                    it.computingId.contains(query, ignoreCase = true)
+        }
         val sorted = when (settings.sortMode) {
-            SortMode.RECENT -> filtered.sortedWith(
+            SortMode.RECENT -> matched.sortedWith(
                 compareByDescending<AppUser> { previews[it.uid]?.updatedAt ?: 0L }
                     .thenBy { it.displayName.lowercase() }
             )
-            SortMode.NAME -> filtered.sortedBy { it.displayName.lowercase() }
+            SortMode.NAME -> matched.sortedBy { it.displayName.lowercase() }
         }
         _uiState.update {
             it.copy(
