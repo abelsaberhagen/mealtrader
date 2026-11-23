@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -72,13 +73,22 @@ fun LoginScreen(vm: LoginViewModel = viewModel()) {
             },
             modifier = Modifier.fillMaxWidth()
         )
-
-        state.error?.let {
-            Spacer(Modifier.height(12.dp))
-            Text(it, color = MaterialTheme.colorScheme.error)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            TextButton(onClick = { vm.resetPassword() }, enabled = !state.isLoading) {
+                Text("Forgot password?")
+            }
         }
 
-        Spacer(Modifier.height(24.dp))
+        state.error?.let {
+            Spacer(Modifier.height(4.dp))
+            Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+        }
+        state.info?.let {
+            Spacer(Modifier.height(4.dp))
+            Text(it, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+        }
+
+        Spacer(Modifier.height(16.dp))
         Button(
             onClick = { vm.signIn() },
             enabled = !state.isLoading,

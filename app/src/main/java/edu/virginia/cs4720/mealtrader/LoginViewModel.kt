@@ -19,7 +19,8 @@ data class LoginUiState(
     val email: String = "",
     val password: String = "",
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val info: String? = null
 )
 
 class LoginViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel() {
@@ -30,22 +31,45 @@ class LoginViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel
 
     fun onEmailChange(value: String) {
         savedStateHandle[EMAIL_KEY] = value
-        _uiState.update { it.copy(email = value, error = null) }
+        _uiState.update { it.copy(email = value, error = null, info = null) }
     }
 
-    fun onPasswordChange(value: String) = _uiState.update { it.copy(password = value, error = null) }
+    fun onPasswordChange(value: String) = _uiState.update { it.copy(password = value, error = null, info = null) }
 
     fun signIn() = submit { AuthRepository.signIn(it.email.trim(), it.password) }
     fun signUp() = submit { AuthRepository.signUp(it.email.trim(), it.password) }
 
-    private fun submit(action: suspend (LoginUiState) -> Unit) {
-        val state = _uiState.value
-        if (state.email.isBlank() || state.password.isBlank()) {
-            _uiState.update { it.copy(error = "Enter an email and password") }
+    fun resetPassword() {
+        val email = _uiState.value.email.trim()
+        if (email.isBlank()) {
+            _uiState.update { it.copy(error = "Enter your email above first", info = null) }
             return
         }
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
+            _uiState.update { it.copy(isLoading = true, error = null, info = null) }
+            try {
+                AuthRepository.sendPasswordReset(email)
+                _uiState.update { it.copy(info = "If an account exists for $email, a reset link is on its way. Check your spam folder too.") }
+            } catch (e: FirebaseAuthInvalidCredentialsException) {
+                _uiState.update { it.copy(error = "Enter a valid email address") }
+            } catch (e: FirebaseAuthInvalidUserException) {
+                _uiState.update { it.copy(info = "If an account exists for $email, a reset link is on its way. Check your spam folder too.") }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = friendlyMessage(e)) }
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    private fun submit(action: suspend (LoginUiState) -> Unit) {
+        val state = _uiState.value
+        if (state.email.isBlank() || state.password.isBlank()) {
+            _uiState.update { it.copy(error = "Enter an email and password", info = null) }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null, info = null) }
             try {
                 action(state)
                 _uiState.update { it.copy(password = "") }

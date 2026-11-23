@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,10 +32,30 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 @Composable
 fun SettingsScreen(onBack: (() -> Unit)? = null, vm: SettingsViewModel = viewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
+    var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+
+    if (confirmSignOut) {
+        AlertDialog(
+            onDismissRequest = { confirmSignOut = false },
+            title = { Text("Sign out?") },
+            text = { Text("You'll need to log in again to see your chats.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmSignOut = false
+                    AuthRepository.signOut()
+                }) {
+                    Text("Sign out", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmSignOut = false }) { Text("Cancel") }
+            }
+        )
+    }
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         ScreenHeader("Settings", onBack) {
-            TextButton(onClick = { AuthRepository.signOut() }) {
+            TextButton(onClick = { confirmSignOut = true }) {
                 Text("Sign out", color = MaterialTheme.colorScheme.error)
             }
         }
