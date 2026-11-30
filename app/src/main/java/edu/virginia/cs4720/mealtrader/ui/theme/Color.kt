@@ -11,3 +11,6 @@ val PurpleGrey40 = Color(0xFF120087)
 val Pink40 = Color(0xFFFA9002)
 
 val NavyLight = Color(0xFFBDB6FF)
+
+val NavyBackground = Color(0xFF0A1A3A)
+val NavySurfaceContainer = Color(0xFF14264D)

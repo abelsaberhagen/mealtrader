@@ -16,7 +16,15 @@ private val DarkColorScheme = darkColorScheme(
     onPrimary = Purple40,
     secondary = PurpleGrey80,
     onSecondary = Color.White,
-    tertiary = Pink80
+    tertiary = Pink80,
+    background = NavyBackground,
+    onBackground = Color.White,
+    surface = NavyBackground,
+    onSurface = Color.White,
+    surfaceContainer = NavySurfaceContainer,
+    surfaceContainerLow = NavySurfaceContainer,
+    surfaceContainerHigh = NavySurfaceContainer,
+    surfaceVariant = NavySurfaceContainer
 )
 
 private val LightColorScheme = lightColorScheme(
