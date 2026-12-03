@@ -12,7 +12,28 @@
           "package_name": "edu.virginia.cs4720.mealtrader"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "713155887025-2i4vgchbh50b6hlp2lktu58uqr4d557r.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "edu.virginia.cs4720.mealtrader",
+            "certificate_hash": "04069c71ee8ea3c4e7b3358cf2664cfc3cc7906e"
+          }
+        },
+        {
+          "client_id": "713155887025-jkps65ku0r29j6n96oh4nar7983fdo2h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "edu.virginia.cs4720.mealtrader",
+            "certificate_hash": "c0e3c93bb1981c8592e8014aa3f6ed68ade7f015"
+          }
+        },
+        {
+          "client_id": "713155887025-tk1joeevpngrcnjlugbpah7etcgl50vb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDdmBx0xYuCazmOZpQ0awe7Gjs4UJY-Z5A"
@@ -20,7 +41,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "713155887025-tk1joeevpngrcnjlugbpah7etcgl50vb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
