@@ -8,7 +8,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,8 +29,7 @@ private val TABS = listOf(
     Tab("users", "Browse", Icons.Default.Search),
     Tab("friends", "Friends", Icons.Default.Face),
     Tab("exchanges", "Requests", Icons.Default.Notifications),
-    Tab("profile", "Profile", Icons.Default.Person),
-    Tab("settings", "Settings", Icons.Default.Settings)
+    Tab("profile", "Profile", Icons.Default.Person)
 )
 
 @Composable
@@ -82,8 +80,12 @@ fun AppNavigation() {
             composable("exchanges") {
                 ExchangesScreen(onUserClick = { nav.navigate("chat/${it.uid}") })
             }
-            composable("profile") { EditProfileScreen() }
-            composable("settings") { SettingsScreen() }
+            composable("profile") {
+                EditProfileScreen(onOpenSettings = { nav.navigate("settings") })
+            }
+            composable("settings") {
+                SettingsScreen(onBack = { nav.popBackStack() })
+            }
             composable("chat/{uid}") {
                 ChatScreen(onBack = { nav.popBackStack() })
             }

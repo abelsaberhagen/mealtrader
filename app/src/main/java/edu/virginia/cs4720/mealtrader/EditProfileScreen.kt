@@ -3,6 +3,8 @@ package edu.virginia.cs4720.mealtrader
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -136,6 +138,7 @@ private fun shareAvailability(context: Context, user: AppUser) {
 @Composable
 fun EditProfileScreen(
     onBack: (() -> Unit)? = null,
+    onOpenSettings: () -> Unit = {},
     vm: EditProfileViewModel = viewModel()
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -143,7 +146,11 @@ fun EditProfileScreen(
     val canShare = state.savedUser?.availableToDonate == true
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        ScreenHeader("Profile", onBack)
+        ScreenHeader("Profile", onBack) {
+            IconButton(onClick = onOpenSettings) {
+                Icon(Icons.Default.Settings, contentDescription = "Settings")
+            }
+        }
         Spacer(Modifier.height(16.dp))
 
         if (state.isLoading) {
