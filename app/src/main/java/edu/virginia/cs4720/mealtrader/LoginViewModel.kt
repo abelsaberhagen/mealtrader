@@ -39,6 +39,10 @@ class LoginViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel
     fun signIn() = submit { AuthRepository.signIn(it.email.trim(), it.password) }
     fun signUp() = submit { AuthRepository.signUp(it.email.trim(), it.password) }
 
+    fun signInWithGoogle(idToken: String) = runAuth { AuthRepository.signInWithGoogle(idToken) }
+
+    fun onGoogleError(message: String) = _uiState.update { it.copy(error = message, info = null, isLoading = false) }
+
     fun resetPassword() {
         val email = _uiState.value.email.trim()
         if (email.isBlank()) {
@@ -68,10 +72,14 @@ class LoginViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel
             _uiState.update { it.copy(error = "Enter an email and password", info = null) }
             return
         }
+        runAuth { action(state) }
+    }
+
+    private fun runAuth(action: suspend () -> Unit) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null, info = null) }
             try {
-                action(state)
+                action()
                 _uiState.update { it.copy(password = "") }
             } catch (e: Exception) {
                 _uiState.update { it.copy(error = friendlyMessage(e)) }

@@ -1,5 +1,6 @@
 package edu.virginia.cs4720.mealtrader
 
+import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -7,10 +8,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -21,13 +24,22 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.launch
 
 @Composable
 fun LoginScreen(vm: LoginViewModel = viewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     var showPassword by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -105,9 +117,39 @@ fun LoginScreen(vm: LoginViewModel = viewModel()) {
             }
         }
         Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = { scope.launch { requestGoogleIdToken(context, vm) } },
+            enabled = !state.isLoading,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        ) {
+            Text("Continue with Google")
+        }
+        Spacer(Modifier.height(8.dp))
         Text("No account yet?")
         TextButton(onClick = { vm.signUp() }, enabled = !state.isLoading) {
             Text("Sign Up")
         }
+    }
+}
+
+private suspend fun requestGoogleIdToken(context: Context, vm: LoginViewModel) {
+    try {
+        val option = GetSignInWithGoogleOption.Builder(
+            context.getString(R.string.default_web_client_id)
+        ).build()
+        val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
+        val result = CredentialManager.create(context).getCredential(context, request)
+        val credential = result.credential
+        if (credential is CustomCredential &&
+            credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+        ) {
+            vm.signInWithGoogle(GoogleIdTokenCredential.createFrom(credential.data).idToken)
+        } else {
+            vm.onGoogleError("Google sign-in failed. Try again.")
+        }
+    } catch (e: GetCredentialCancellationException) {
+        return
+    } catch (e: Exception) {
+        vm.onGoogleError("Google sign-in failed. Try again.")
     }
 }
