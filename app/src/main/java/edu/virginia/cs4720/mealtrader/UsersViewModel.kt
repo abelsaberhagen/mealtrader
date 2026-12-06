@@ -93,6 +93,17 @@ class UsersViewModel(
         }
     }
 
+    fun requestMeal(user: AppUser, note: String = "") {
+        viewModelScope.launch {
+            try {
+                ExchangeRepository.requestMeal(myUid, user.uid, note)
+                _uiState.update { it.copy(message = "Requested a meal from ${user.displayName}") }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(message = e.message ?: "Couldn't send request. Try again.") }
+            }
+        }
+    }
+
     fun messageShown() = _uiState.update { it.copy(message = null) }
 
     private fun publish() {

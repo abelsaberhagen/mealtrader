@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -28,6 +29,7 @@ private val TABS = listOf(
     Tab("home", "Home", Icons.Default.Home),
     Tab("users", "Browse", Icons.Default.Search),
     Tab("friends", "Friends", Icons.Default.Face),
+    Tab("exchanges", "Requests", Icons.Default.Notifications),
     Tab("profile", "Profile", Icons.Default.Person),
     Tab("settings", "Settings", Icons.Default.Settings)
 )
@@ -76,6 +78,9 @@ fun AppNavigation() {
             }
             composable("friends") {
                 FriendsScreen(onFriendClick = { nav.navigate("chat/${it.uid}") })
+            }
+            composable("exchanges") {
+                ExchangesScreen(onUserClick = { nav.navigate("chat/${it.uid}") })
             }
             composable("profile") { EditProfileScreen() }
             composable("settings") { SettingsScreen() }
