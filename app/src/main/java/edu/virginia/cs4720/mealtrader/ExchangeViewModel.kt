@@ -16,12 +16,12 @@ data class ExchangeItem(
 }
 
 data class ExchangesUiState(
-    val received: List<ExchangeItem> = emptyList(),  // I'm the donor; pending ones first
-    val sent: List<ExchangeItem> = emptyList(),      // I'm the requester; newest first
-    val users: List<AppUser> = emptyList(),          // everyone I could request from, by name
-    val pendingDonorIds: Set<String> = emptySet(),   // people I already have a pending request with
-    val requestingIds: Set<String> = emptySet(),     // users with a request being sent
-    val busyIds: Set<String> = emptySet(),           // exchanges with an action in flight
+    val received: List<ExchangeItem> = emptyList(),
+    val sent: List<ExchangeItem> = emptyList(),
+    val users: List<AppUser> = emptyList(),
+    val pendingDonorIds: Set<String> = emptySet(),
+    val requestingIds: Set<String> = emptySet(),
+    val busyIds: Set<String> = emptySet(),
     val isLoading: Boolean = true,
     val error: String? = null,
     val message: String? = null
@@ -91,58 +91,4 @@ class ExchangesViewModel : ViewModel() {
             val message = try {
                 action()
                 successMessage
-            } catch (e: Exception) {
-                friendlyMessage(e)
-            }
-            _uiState.update { it.copy(busyIds = it.busyIds - exchangeId, message = message) }
-        }
-    }
-
-    private fun publish() {
-        val list = exchanges ?: return
-        val users = usersById ?: return
-
-        val items = list.map { exchange ->
-            val otherUid = if (exchange.requesterId == myUid) exchange.donorId else exchange.requesterId
-            ExchangeItem(exchange, users[otherUid])
-        }
-        val pending = ExchangeStatus.PENDING.value
-
-        _uiState.update {
-            it.copy(
-                // Items are already newest first; the stable sort keeps that order within each group.
-                received = items
-                    .filter { item -> item.exchange.donorId == myUid }
-                    .sortedBy { item -> item.exchange.status != pending },
-                sent = items.filter { item -> item.exchange.requesterId == myUid },
-                users = users.values.sortedBy { user -> user.displayName.lowercase() },
-                pendingDonorIds = list
-                    .filter { e -> e.requesterId == myUid && e.status == pending }
-                    .map { e -> e.donorId }
-                    .toSet(),
-                isLoading = false,
-                error = null
-            )
-        }
-    }
-
-    private fun setError() {
-        _uiState.update { it.copy(isLoading = false, error = "Couldn't load meal exchanges") }
-    }
-
-    override fun onCleared() {
-        exchangesRegistration.remove()
-        usersRegistration.remove()
-    }
-}
-
-private fun friendlyMessage(e: Throwable): String {
-    var current: Throwable? = e
-    while (current != null) {
-        if (current is IllegalStateException || current is IllegalArgumentException) {
-            current.message?.let { return it }
-        }
-        current = current.cause
-    }
-    return "Something went wrong. Try again."
-}
+            } catch (e: Exception)

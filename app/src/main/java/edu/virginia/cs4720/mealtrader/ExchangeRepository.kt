@@ -10,7 +10,6 @@ import kotlinx.coroutines.tasks.await
 enum class ExchangeStatus {
     PENDING, ACCEPTED, DENIED, CANCELLED;
 
-    /** The string stored in Firestore, e.g. "pending". */
     val value: String get() = name.lowercase()
 }
 
@@ -113,18 +112,7 @@ object ExchangeRepository {
         onChange: (List<MealExchange>) -> Unit,
         onError: (Exception) -> Unit
     ): ListenerRegistration =
-        // Sorted client-side (like UsersViewModel) so no composite index is needed.
         exchanges.whereArrayContains("participants", myUid)
             .addSnapshotListener { snap, err ->
                 if (err != null) {
                     onError(err)
-                    return@addSnapshotListener
-                }
-                if (snap != null) {
-                    onChange(
-                        snap.toObjects(MealExchange::class.java)
-                            .sortedByDescending { it.createdAt }
-                    )
-                }
-            }
-}
