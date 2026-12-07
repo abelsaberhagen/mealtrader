@@ -6,23 +6,42 @@ Students with spare meal swipes connect with students who need one.
 Users can browse other students, request a swipe, and the donor accepts or declines.
 
 ## Team
-**Jason Lu**
-- Firebase Authentication: email/password login, sign up, friendly error messages
-- Profile setup and Profile tab (name, year, available to donate)
-- Browse Users screen with live data, chat previews, and Add Friend
-- In-app messaging between users with realtime updates
-- Settings with DataStore (theme, available-only filter, sort)
-- Share availability into other apps
-- Bottom navigation bar, theme fixes
+**Jason Lu (jbz2et)**
+- Firebase Authentication: email/password login, sign up, forgot password, Google sign-in, friendly error messages
+- Profile setup and Profile tab (name, year, available to donate, share availability)
+- Home screen (available donors, recent chats)
+- Browse screen with live data, search, chat previews, and Add Friend
+- In-app messaging between users with realtime updates and timestamps
+- Settings with DataStore (theme, available-only filter, sort) and sign out confirmation
+- Bottom navigation, dark mode contrast, state saved across rotation and process death
+- Fixes to the Friends and Requests screens (search results, cancel button, rotation)
 
-**Abel Saberhagen**
-- Project and Firebase setup
+**Abel Saberhagen (eug8xn)**
+- Project and Firebase setup, including Google sign-in configuration
+- Meal requests: request a swipe, accept or decline, request history (Requests tab)
 - Friends collection in Firestore and Friends screen
-- Friends search
-- Theme colors
+- Navy theme colors and dark theme
 
 ## Tech
-Kotlin, Jetpack Compose, Firebase Authentication (email/password), Cloud Firestore
+Kotlin, Jetpack Compose, Navigation Compose, ViewModel + StateFlow, SavedStateHandle, Firebase Authentication (email/password and Google via Credential Manager), Cloud Firestore with realtime listeners, Preferences DataStore
+
+## Screens
+- **Login:** email/password sign in and sign up, Google sign-in, forgot password
+- **Profile setup:** required on first login (first name, last name, year)
+- **Home:** greeting, who is available to donate, recent chats
+- **Browse:** every other user, live, with search, chat previews, and Add Friend
+- **Friends:** your friends, plus search to add new ones
+- **Requests:** request a meal swipe, accept or decline requests sent to you, cancel your own
+- **Chat:** realtime one-on-one messaging
+- **Profile:** edit your info, toggle available to donate, share your availability
+- **Settings** (gear on Profile): theme, available-only filter, sort, sign out
+
+## Firestore data model
+- `users/{uid}`: uid, email, computingId, firstName, lastName, year, availableToDonate
+- `chats/{uid1_uid2}`: participants, lastMessage, lastSenderId, updatedAt
+- `chats/{chatId}/messages/{msgId}`: senderId, text, sentAt
+- `friends/{uid}/items/{friendUid}`: uid, addedAt
+- `exchanges/{id}`: requesterId, donorId, participants, status, note, createdAt, respondedAt
 
 ## Optional features (65 XP)
 
@@ -30,8 +49,6 @@ Kotlin, Jetpack Compose, Firebase Authentication (email/password), Cloud Firesto
 - In-app messaging (25)
 - 3+ user settings with DataStore (15)
 - Share into other apps (15)
-
-### Incomplete
 - Google sign-in (10)
 
 ## Notes for the grader
