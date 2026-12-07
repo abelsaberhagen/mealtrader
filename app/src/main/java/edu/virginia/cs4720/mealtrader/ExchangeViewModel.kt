@@ -91,4 +91,57 @@ class ExchangesViewModel : ViewModel() {
             val message = try {
                 action()
                 successMessage
-            } catch (e: Exception)
+            } catch (e: Exception) {
+                friendlyMessage(e)
+            }
+            _uiState.update { it.copy(busyIds = it.busyIds - exchangeId, message = message) }
+        }
+    }
+
+    private fun publish() {
+        val list = exchanges ?: return
+        val users = usersById ?: return
+
+        val items = list.map { exchange ->
+            val otherUid = if (exchange.requesterId == myUid) exchange.donorId else exchange.requesterId
+            ExchangeItem(exchange, users[otherUid])
+        }
+        val pending = ExchangeStatus.PENDING.value
+
+        _uiState.update {
+            it.copy(
+                received = items
+                    .filter { item -> item.exchange.donorId == myUid }
+                    .sortedBy { item -> item.exchange.status != pending },
+                sent = items.filter { item -> item.exchange.requesterId == myUid },
+                users = users.values.sortedBy { user -> user.displayName.lowercase() },
+                pendingDonorIds = list
+                    .filter { e -> e.requesterId == myUid && e.status == pending }
+                    .map { e -> e.donorId }
+                    .toSet(),
+                isLoading = false,
+                error = null
+            )
+        }
+    }
+
+    private fun setError() {
+        _uiState.update { it.copy(isLoading = false, error = "Couldn't load meal exchanges") }
+    }
+
+    override fun onCleared() {
+        exchangesRegistration.remove()
+        usersRegistration.remove()
+    }
+}
+
+private fun friendlyMessage(e: Throwable): String {
+    var current: Throwable? = e
+    while (current != null) {
+        if (current is IllegalStateException || current is IllegalArgumentException) {
+            current.message?.let { return it }
+        }
+        current = current.cause
+    }
+    return "Something went wrong. Try again."
+}

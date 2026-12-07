@@ -116,3 +116,13 @@ object ExchangeRepository {
             .addSnapshotListener { snap, err ->
                 if (err != null) {
                     onError(err)
+                    return@addSnapshotListener
+                }
+                if (snap != null) {
+                    onChange(
+                        snap.toObjects(MealExchange::class.java)
+                            .sortedByDescending { it.createdAt }
+                    )
+                }
+            }
+}
