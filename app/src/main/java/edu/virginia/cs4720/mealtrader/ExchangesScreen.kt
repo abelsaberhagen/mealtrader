@@ -1,7 +1,6 @@
 package edu.virginia.cs4720.mealtrader
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -14,6 +13,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -23,16 +23,19 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import edu.virginia.cs4720.mealtrader.ui.theme.NavyBackground
 
-// Mid-tone shades so they read on both the light and the navy dark theme.
 private val AcceptGreen = Color(0xFF43A047)
 private val DeclineRed = Color(0xFFE53935)
+private val AcceptTextLight = Color(0xFF2E7D32)
+private val DeclineTextLight = Color(0xFFC62828)
+private val AcceptTextDark = Color(0xFF81C784)
+private val DeclineTextDark = Color(0xFFEF9A9A)
 
 @Composable
 fun ExchangesScreen(
@@ -42,7 +45,7 @@ fun ExchangesScreen(
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showSearch by remember { mutableStateOf(false) }
+    var showSearch by rememberSaveable { mutableStateOf(false) }
     val searchState = rememberTextFieldState()
     val query = searchState.text.toString().trim()
 
@@ -88,7 +91,8 @@ fun ExchangesScreen(
                         state = state,
                         onUserClick = onUserClick,
                         onAccept = vm::accept,
-                        onDecline = vm::deny
+                        onDecline = vm::deny,
+                        onCancel = vm::cancel
                     )
                 }
             }
@@ -116,13 +120,13 @@ fun ExchangesScreen(
     }
 }
 
-/** The two lists: requests people sent me, and requests I sent. */
 @Composable
 private fun RequestLists(
     state: ExchangesUiState,
     onUserClick: (AppUser) -> Unit,
     onAccept: (String) -> Unit,
-    onDecline: (String) -> Unit
+    onDecline: (String) -> Unit,
+    onCancel: (String) -> Unit
 ) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         section(
@@ -162,13 +166,22 @@ private fun RequestLists(
             items = state.sent
         ) { item ->
             ExchangeCard(item, onClick = { item.otherUser?.let(onUserClick) }) {
-                StatusText(item.exchange.status)
+                if (item.exchange.status == ExchangeStatus.PENDING.value) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        StatusText(item.exchange.status)
+                        TextButton(
+                            onClick = { onCancel(item.exchange.id) },
+                            enabled = item.exchange.id !in state.busyIds
+                        ) { Text("Cancel") }
+                    }
+                } else {
+                    StatusText(item.exchange.status)
+                }
             }
         }
     }
 }
 
-/** Shown after tapping "Make a Request": pick who to request a meal from. */
 @Composable
 private fun RequestPicker(
     users: List<AppUser>,
@@ -200,10 +213,9 @@ private fun RequestPicker(
     }
 }
 
-/** Dashed "+ Make a Request" card, matching "+ Add Friend" on the Friends tab. */
 @Composable
 private fun MakeRequestCard(enabled: Boolean, onClick: () -> Unit) {
-    val dashColor = if (isSystemInDarkTheme()) Color.White else NavyBackground
+    val dashColor = MaterialTheme.colorScheme.primary
     Card(
         onClick = onClick,
         enabled = enabled,
@@ -265,7 +277,6 @@ private fun LazyListScope.section(
     }
 }
 
-/** Same card layout as the Friends tab, with a slot on the right for buttons or a status. */
 @Composable
 private fun ExchangeCard(
     item: ExchangeItem,
@@ -300,7 +311,6 @@ private fun ExchangeCard(
     }
 }
 
-/** Name, "year · computingId", and "Available to donate", as on the Friends tab. */
 @Composable
 private fun UserInfo(user: AppUser, modifier: Modifier = Modifier) {
     Column(modifier) {
@@ -328,7 +338,6 @@ private fun UserInfo(user: AppUser, modifier: Modifier = Modifier) {
     }
 }
 
-/** Circular filled button with a white icon. */
 @Composable
 private fun RespondButton(
     onClick: () -> Unit,
@@ -349,9 +358,10 @@ private fun RespondButton(
 
 @Composable
 private fun StatusText(status: String) {
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val (label, color) = when (status) {
-        ExchangeStatus.ACCEPTED.value -> "Accepted" to AcceptGreen
-        ExchangeStatus.DENIED.value -> "Declined" to DeclineRed
+        ExchangeStatus.ACCEPTED.value -> "Accepted" to (if (isDark) AcceptTextDark else AcceptTextLight)
+        ExchangeStatus.DENIED.value -> "Declined" to (if (isDark) DeclineTextDark else DeclineTextLight)
         ExchangeStatus.CANCELLED.value -> "Cancelled" to MaterialTheme.colorScheme.onSurfaceVariant
         else -> "Pending" to MaterialTheme.colorScheme.onSurfaceVariant
     }
