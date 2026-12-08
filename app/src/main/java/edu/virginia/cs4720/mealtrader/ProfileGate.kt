@@ -9,39 +9,58 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 enum class ProfileState { Loading, Incomplete, Complete }
 
 class SessionViewModel : ViewModel() {
-    private val uid = AuthRepository.currentUser.value?.uid ?: ""
-
     private val _state = MutableStateFlow(ProfileState.Loading)
     val state = _state.asStateFlow()
 
-    private val registration: ListenerRegistration = UserRepository.listenToUser(
-        uid = uid,
-        onChange = { user ->
-            val complete = user != null &&
-                    user.firstName.isNotBlank() &&
-                    user.lastName.isNotBlank() &&
-                    user.year.isNotBlank()
-            _state.value = if (complete) ProfileState.Complete else ProfileState.Incomplete
-        },
-        onError = { _state.value = ProfileState.Incomplete }
-    )
+    private var registration: ListenerRegistration? = null
+    private var listeningUid: String? = null
+
+    init {
+        viewModelScope.launch {
+            AuthRepository.currentUser.collect { user -> listenTo(user?.uid) }
+        }
+    }
+
+    private fun listenTo(uid: String?) {
+        if (uid == listeningUid) return
+        registration?.remove()
+        registration = null
+        listeningUid = uid
+        _state.value = ProfileState.Loading
+        if (uid == null) return
+        registration = UserRepository.listenToUser(
+            uid = uid,
+            onChange = { user ->
+                val complete = user != null &&
+                        user.firstName.isNotBlank() &&
+                        user.lastName.isNotBlank() &&
+                        user.year.isNotBlank()
+                _state.value = if (complete) ProfileState.Complete else ProfileState.Incomplete
+            },
+            onError = {
+                if (listeningUid == uid) _state.value = ProfileState.Incomplete
+            }
+        )
+    }
 
     override fun onCleared() {
-        registration.remove()
+        registration?.remove()
     }
 }
 
 @Composable
 fun ProfileGate(uid: String) {
-    val vm: SessionViewModel = viewModel(key = "session_$uid")
+    val vm: SessionViewModel = viewModel()
     val state by vm.state.collectAsStateWithLifecycle()
 
     when (state) {

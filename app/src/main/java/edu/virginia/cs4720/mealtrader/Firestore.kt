@@ -121,6 +121,8 @@ object UserRepository {
                 onError(err)
                 return@addSnapshotListener
             }
+            // A missing doc in the local cache doesn't mean it's missing on the server; wait for the server.
+            if (snap != null && !snap.exists() && snap.metadata.isFromCache) return@addSnapshotListener
             onChange(snap?.toObject(AppUser::class.java))
         }
 
