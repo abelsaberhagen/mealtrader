@@ -20,7 +20,10 @@ Users can browse other students, request a swipe, and the donor accepts or decli
 - Project and Firebase setup, including Google sign-in configuration
 - Meal requests: request a swipe, accept or decline, request history (Requests tab)
 - Friends collection in Firestore and Friends screen
+- Exchange collection in Firestore and Requests Screen
 - Navy theme colors and dark theme
+- User interface design of Friends and Request screens
+- Search/user lookup feature in Friends, Browse and Request screens
 
 ## Tech
 Kotlin, Jetpack Compose, Navigation Compose, ViewModel + StateFlow, SavedStateHandle, Firebase Authentication (email/password and Google via Credential Manager), Cloud Firestore with realtime listeners, Preferences DataStore
@@ -52,4 +55,8 @@ Kotlin, Jetpack Compose, Navigation Compose, ViewModel + StateFlow, SavedStateHa
 - Google sign-in (10)
 
 ## AI usage
-(Add before final submission)
+AI was used for the following:
+- Creating Firestore security rules
+- Help with Google sign-in through Credential Manager in Firestore
+- Styling and implementing user interfaces designed by us
+- Debugging and finding and fixing bugs in the Friends and Requests screens (search results, cancel button, state lost on rotation)
