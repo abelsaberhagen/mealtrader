@@ -51,8 +51,5 @@ Kotlin, Jetpack Compose, Navigation Compose, ViewModel + StateFlow, SavedStateHa
 - Share into other apps (15)
 - Google sign-in (10)
 
-## Notes for the grader
-(Add before final submission)
-
 ## AI usage
 (Add before final submission)
