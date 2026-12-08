@@ -23,7 +23,7 @@ Users can browse other students, request a swipe, and the donor accepts or decli
 - Exchange collection in Firestore and Requests Screen
 - Navy theme colors and dark theme
 - User interface design of Friends and Request screens
-- Search/user lookup feature in Friends, Browse and Request screens
+- Search/user lookup feature in Friends and Request screens
 
 ## Tech
 Kotlin, Jetpack Compose, Navigation Compose, ViewModel + StateFlow, SavedStateHandle, Firebase Authentication (email/password and Google via Credential Manager), Cloud Firestore with realtime listeners, Preferences DataStore
