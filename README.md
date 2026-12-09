@@ -75,3 +75,5 @@ AI was used for the following:
 - Help with Google sign-in through Credential Manager in Firestore
 - Styling and implementing user interfaces designed by us
 - Debugging and finding and fixing bugs in the Friends and Requests screens (search results, cancel button, state lost on rotation)
+- Adding images, labels, headers in README.md and index.md files
+- Giving steps to creating an APK
