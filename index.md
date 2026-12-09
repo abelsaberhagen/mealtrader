@@ -33,7 +33,7 @@ We also strayed away from our initial wireframe slightly. Our initial wireframe 
 Note at this stage we had not implemented the Request page, this picture is taken from Demo Day.
 
 ## Demo Day - 12/08/2026
-Between Show and Tell 2 and Demo Day we wrapped up designing the features and put our primary focus into implementing the features and polishing our . This was also the day we added Google authentication and the meal exchange request page, which is the focal point of the app. With the meal exchange request page came the ability to request meal exchanges from one user to accepting/decling the requests from another user. This multi-person interaction had not previously been implemented and was done so by connecting the Firestore to the appropriate repositories and viewmodels. 
+Between Show and Tell 2 and Demo Day we wrapped up designing the features and put our primary focus into implementing the features and polishing our app. This was also the day we added Google authentication and the meal exchange request page, which is the focal point of the app. With the meal exchange request page came the ability to request meal exchanges from one user to accepting/declining the requests from another user. This multi-person interaction had not previously been implemented and was done so by connecting the Firestore to the appropriate repositories and viewmodels. 
 
 ![Home Page](images/home_page.png)
 *Home Page*

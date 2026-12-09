@@ -40,6 +40,15 @@ Kotlin, Jetpack Compose, Navigation Compose, ViewModel + StateFlow, SavedStateHa
 - **Profile:** edit your info, toggle available to donate, share your availability
 - **Settings** (gear on Profile): theme, available-only filter, sort, sign out
 
+## Screenshots
+| Home | Browse | Friends | Requests |
+|---|---|---|---|
+| ![Home Page](images/home_page.png) | ![Browse Page](images/browse_page.png) | ![Friends Page](images/friends_page.png) | ![Requests Page](images/requests_page.png) |
+
+| Make a Request | Pending Request | Profile | Dark Mode |
+|---|---|---|---|
+| ![Make Request](images/make_request.png) | ![Pending Request](images/pending_request.png) | ![Profile Page](images/profile_page.png) | ![Dark Mode](images/darkmode.png) |
+
 ## Firestore data model
 - `users/{uid}`: uid, email, computingId, firstName, lastName, year, availableToDonate
 - `chats/{uid1_uid2}`: participants, lastMessage, lastSenderId, updatedAt
