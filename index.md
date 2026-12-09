@@ -60,3 +60,24 @@ Between Show and Tell 2 and Demo Day we wrapped up designing the features and pu
 *Dark Mode*
 
 Potential additions that could be made to the app include using some sort of API involved with UVA or Grubhub to get student dining information. This would be very ideal for our project in terms of being able to recommend locations that a user may keep coming back to, and to be able to digitally transfer real meal exchanges/swipes. 
+
+## Team
+**Jason Lu (jbz2et)**
+- Firebase Authentication: email/password login, sign up, forgot password, Google sign-in, friendly error messages
+- Profile setup and Profile tab (name, year, available to donate, share availability)
+- Home screen (available donors, recent chats)
+- Browse screen with live data, search, chat previews, and Add Friend
+- In-app messaging between users with realtime updates and timestamps
+- Settings with DataStore (theme, available-only filter, sort) and sign out confirmation
+- Bottom navigation, dark mode contrast, state saved across rotation and process death
+- Fixes to the Friends and Requests screens (search results, cancel button, rotation)
+
+**Abel Saberhagen (eug8xn)**
+- Project and Firebase setup, including Google sign-in configuration
+- Meal requests: request a swipe, accept or decline, request history (Requests tab)
+- Friends collection in Firestore and Friends screen
+- Exchange collection in Firestore and Requests Screen
+- Navy theme colors and dark theme
+- User interface design of Friends and Request screens
+- Search/user lookup feature in Friends and Request screens
+- Online blog page through GitHub pages
