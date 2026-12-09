@@ -80,6 +80,7 @@ fun ExchangesScreen(
                                     it.displayName.contains(query, ignoreCase = true) ||
                                     it.computingId.contains(query, ignoreCase = true)
                         },
+                        friendIds = state.friendIds,
                         pendingDonorIds = state.pendingDonorIds,
                         requestingIds = state.requestingIds,
                         onRequest = { user ->
@@ -185,6 +186,7 @@ private fun RequestLists(
 @Composable
 private fun RequestPicker(
     users: List<AppUser>,
+    friendIds: Set<String>,
     pendingDonorIds: Set<String>,
     requestingIds: Set<String>,
     onRequest: (AppUser) -> Unit
@@ -193,24 +195,59 @@ private fun RequestPicker(
         Text("No matching users", color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
+    val (friends, others) = users.partition { it.uid in friendIds }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(users, key = { it.uid }) { user ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    UserInfo(user, Modifier.weight(1f))
-                    Spacer(Modifier.width(12.dp))
-                    if (user.uid in pendingDonorIds) {
-                        StatusText(ExchangeStatus.PENDING.value)
-                    } else {
-                        FilledTonalButton(
-                            onClick = { onRequest(user) },
-                            enabled = user.uid !in requestingIds
-                        ) { Text("Request") }
-                    }
+        if (friends.isNotEmpty()) {
+            item(key = "header_friends") { SectionHeader("Friends") }
+            items(friends, key = { it.uid }) { user ->
+                RequestPickerRow(user, pendingDonorIds, requestingIds, onRequest)
+            }
+        }
+        if (others.isNotEmpty()) {
+            if (friends.isNotEmpty()) {
+                item(key = "header_others") {
+                    Spacer(Modifier.height(8.dp))
+                    SectionHeader("Other users")
                 }
+            }
+            items(others, key = { it.uid }) { user ->
+                RequestPickerRow(user, pendingDonorIds, requestingIds, onRequest)
             }
         }
     }
+}
+
+@Composable
+private fun RequestPickerRow(
+    user: AppUser,
+    pendingDonorIds: Set<String>,
+    requestingIds: Set<String>,
+    onRequest: (AppUser) -> Unit
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            UserInfo(user, Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
+            if (user.uid in pendingDonorIds) {
+                StatusText(ExchangeStatus.PENDING.value)
+            } else {
+                FilledTonalButton(
+                    onClick = { onRequest(user) },
+                    enabled = user.uid !in requestingIds
+                ) { Text("Request") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable
@@ -256,14 +293,7 @@ private fun LazyListScope.section(
     items: List<ExchangeItem>,
     row: @Composable (ExchangeItem) -> Unit
 ) {
-    item {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    item { SectionHeader(title) }
     if (items.isEmpty()) {
         item {
             Text(

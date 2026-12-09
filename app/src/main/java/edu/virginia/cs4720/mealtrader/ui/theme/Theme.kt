@@ -12,10 +12,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = NavyLight,
-    onPrimary = Purple40,
-    secondary = PurpleGrey80,
-    onSecondary = Color.White,
+    primary = Orange,
+    onPrimary = NavyBackground,
+    secondary = Orange,
+    onSecondary = NavyBackground,
+    secondaryContainer = OrangeContainerDark,
+    onSecondaryContainer = OnOrangeContainerDark,
+    outline = Orange,
+    outlineVariant = Orange,
     tertiary = Pink80,
     background = NavyBackground,
     onBackground = Color.White,

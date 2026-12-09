@@ -19,6 +19,7 @@ data class ExchangesUiState(
     val received: List<ExchangeItem> = emptyList(),
     val sent: List<ExchangeItem> = emptyList(),
     val users: List<AppUser> = emptyList(),
+    val friendIds: Set<String> = emptySet(),
     val pendingDonorIds: Set<String> = emptySet(),
     val requestingIds: Set<String> = emptySet(),
     val busyIds: Set<String> = emptySet(),
@@ -35,6 +36,7 @@ class ExchangesViewModel : ViewModel() {
 
     private var exchanges: List<MealExchange>? = null
     private var usersById: Map<String, AppUser>? = null
+    private var friendIds: Set<String>? = null
 
     private val exchangesRegistration: ListenerRegistration =
         ExchangeRepository.listenToMyExchanges(
@@ -51,6 +53,16 @@ class ExchangesViewModel : ViewModel() {
             myUid = myUid,
             onChange = { list ->
                 usersById = list.associateBy { it.uid }
+                publish()
+            },
+            onError = { setError() }
+        )
+
+    private val friendsRegistration: ListenerRegistration =
+        UserRepository.listenToFriendIds(
+            myUid = myUid,
+            onChange = { ids ->
+                friendIds = ids
                 publish()
             },
             onError = { setError() }
@@ -101,6 +113,7 @@ class ExchangesViewModel : ViewModel() {
     private fun publish() {
         val list = exchanges ?: return
         val users = usersById ?: return
+        val friends = friendIds ?: return
 
         val items = list.map { exchange ->
             val otherUid = if (exchange.requesterId == myUid) exchange.donorId else exchange.requesterId
@@ -115,6 +128,7 @@ class ExchangesViewModel : ViewModel() {
                     .sortedBy { item -> item.exchange.status != pending },
                 sent = items.filter { item -> item.exchange.requesterId == myUid },
                 users = users.values.sortedBy { user -> user.displayName.lowercase() },
+                friendIds = friends,
                 pendingDonorIds = list
                     .filter { e -> e.requesterId == myUid && e.status == pending }
                     .map { e -> e.donorId }
@@ -132,6 +146,7 @@ class ExchangesViewModel : ViewModel() {
     override fun onCleared() {
         exchangesRegistration.remove()
         usersRegistration.remove()
+        friendsRegistration.remove()
     }
 }
 
