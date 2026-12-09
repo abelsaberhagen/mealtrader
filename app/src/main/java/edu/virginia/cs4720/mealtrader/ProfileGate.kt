@@ -67,6 +67,7 @@ fun ProfileGate(uid: String) {
         ProfileState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
+
         ProfileState.Incomplete -> ProfileSetupScreen(uid)
         ProfileState.Complete -> AppNavigation()
     }

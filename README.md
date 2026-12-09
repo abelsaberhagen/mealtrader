@@ -56,6 +56,11 @@ Kotlin, Jetpack Compose, Navigation Compose, ViewModel + StateFlow, SavedStateHa
 - `friends/{uid}/items/{friendUid}`: uid, addedAt
 - `exchanges/{id}`: requesterId, donorId, participants, status, note, createdAt, respondedAt
 
+## Firestore security rules
+Full rules are in [`firestore.rules`](firestore.rules).
+
+![Firestore Security Rules](images/firestore_rules.png)
+
 ## Optional features (65 XP)
 
 ### Complete
