@@ -35,29 +35,13 @@ Note at this stage we had not implemented the Request page, this picture is take
 ## Demo Day - 12/08/2026
 Between Show and Tell 2 and Demo Day we wrapped up designing the features and put our primary focus into implementing the features and polishing our app. This was also the day we added Google authentication and the meal exchange request page, which is the focal point of the app. With the meal exchange request page came the ability to request meal exchanges from one user to accepting/declining the requests from another user. This multi-person interaction had not previously been implemented and was done so by connecting the Firestore to the appropriate repositories and viewmodels. 
 
-![Home Page](images/home_page.png)
-*Home Page*
+| Home Page | Browse Page | Friends Page | Requests Page |
+|---|---|---|---|
+| ![Home Page](images/home_page.png) | ![Browse Page](images/browse_page.png) | ![Friends Page](images/friends_page.png) | ![Requests Page](images/requests_page.png) |
 
-![Browse Page](images/browse_page.png)
-*Browse Page*
-
-![Friends Page](images/friends_page.png)
-*Friends Page*
-
-![Requests Page](images/requests_page.png)
-*Requests Page*
-
-![Page that appears after clicking Make Request](images/make_request.png)
-*Page that appears after clicking Make Request*
-
-![Pending Request of alternate user](images/pending_request.png)
-*Pending Request of alternate user*
-
-![Profile Page](images/profile_page.png)
-*Profile Page*
-
-![Dark Mode](images/darkmode.png)
-*Dark Mode*
+| Page that appears after clicking Make Request | Pending Request of alternate user | Profile Page | Dark Mode |
+|---|---|---|---|
+| ![Page that appears after clicking Make Request](images/make_request.png) | ![Pending Request of alternate user](images/pending_request.png) | ![Profile Page](images/profile_page.png) | ![Dark Mode](images/darkmode.png) |
 
 Potential additions that could be made to the app include using some sort of API involved with UVA or Grubhub to get student dining information. This would be very ideal for our project in terms of being able to recommend locations that a user may keep coming back to, and to be able to digitally transfer real meal exchanges/swipes. 
 

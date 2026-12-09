@@ -1,0 +1,74 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(chatId) {
+      return signedIn() && request.auth.uid in chatId.split('_');
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid;
+      allow delete: if false;
+    }
+
+    match /chats/{chatId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.participants;
+      allow create: if isMember(chatId)
+        && request.resource.data.participants == chatId.split('_')
+        && request.resource.data.lastSenderId == request.auth.uid;
+      allow update: if isMember(chatId)
+        && request.resource.data.participants == resource.data.participants
+        && request.resource.data.lastSenderId == request.auth.uid;
+      allow delete: if false;
+
+      match /messages/{msgId} {
+        allow read: if isMember(chatId);
+        allow create: if isMember(chatId)
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+        allow update, delete: if false;
+      }
+    }
+
+    match /friends/{uid}/items/{friendUid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /exchanges/{exchangeId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.participants;
+
+      allow create: if signedIn()
+        && request.resource.data.requesterId == request.auth.uid
+        && request.resource.data.donorId != request.auth.uid
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.requesterId in request.resource.data.participants
+        && request.resource.data.donorId in request.resource.data.participants
+        && request.resource.data.status == 'pending'
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 500;
+
+      allow update: if signedIn()
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+        && (
+          (request.auth.uid == resource.data.donorId
+            && request.resource.data.status in ['accepted', 'denied'])
+          ||
+          (request.auth.uid == resource.data.requesterId
+            && request.resource.data.status == 'cancelled')
+        );
+
+      allow delete: if false;
+    }
+  }
+}
